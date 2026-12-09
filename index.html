@@ -1,0 +1,338 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mundo Play 3</title>
+<style>
+:root{--azul:#101b50;--roxo:#7546bd;--amarelo:#ffcf45;--verde:#38d99a;--rosa:#ff79bd}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(140deg,#101b50,#35216f,#075b83);color:white;font-family:Arial,sans-serif;min-height:100vh}
+header{padding:16px;display:flex;justify-content:space-between;align-items:center;background:#0b1239}
+h1,h2,h3,p{margin-top:0}
+button{border:0;border-radius:13px;padding:12px 16px;background:var(--amarelo);color:#17204c;font-weight:bold;cursor:pointer;margin:4px}
+button:active{transform:scale(.97)}
+.blue{background:#4acfff}.green{background:var(--verde)}.pink{background:var(--rosa)}
+main{max-width:950px;margin:auto;padding:18px 14px 100px}
+.hero,.panel,.tile{background:#ffffff12;border:1px solid #ffffff30;border-radius:20px;padding:20px;margin-bottom:16px}
+.hero{background:linear-gradient(120deg,#3855c6,#873fc0);padding:28px}
+.hero h1{font-size:38px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.tile{margin:0;min-height:130px}
+.tile button{width:100%}
+nav{position:fixed;bottom:0;left:0;right:0;background:#0b1239;display:flex;justify-content:center;gap:3px;padding:8px}
+nav button{flex:1;max-width:120px;background:#253875;color:white;font-size:12px;padding:10px 3px}
+.page{display:none}.page.active{display:block}
+.muted{color:#d0d8ff;font-size:14px}
+input{padding:13px;border-radius:12px;border:1px solid #aaa;width:100%;margin:8px 0;font-size:16px}
+.option{display:block;width:100%;text-align:left;background:#263b80;color:white;margin:9px 0}
+.option.correct{background:#168b61}.option.wrong{background:#a52e59}
+.progress{height:10px;background:#101638;border-radius:20px;margin:12px 0;overflow:hidden}
+.progress span{display:block;background:#4acfff;height:100%;width:0}
+.shopitem{display:flex;align-items:center;gap:10px;background:#ffffff12;padding:12px;border-radius:14px;margin:10px 0}
+.shopitem span{font-size:28px}.shopitem div{flex:1}
+.avatar{font-size:30px;padding:9px;background:#263b80;color:white}
+.hidden{display:none!important}
+@media(max-width:480px){.hero h1{font-size:30px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tile{padding:13px}nav button{font-size:10px}}
+</style>
+</head>
+<body>
+
+<header>
+<strong>🌎 MUNDO PLAY 3</strong>
+<div>🪙 <b id="coins">50</b> | ⭐ Nível <b id="level">1</b></div>
+</header>
+
+<main>
+<section id="inicio" class="page active">
+<div class="hero">
+<h1>🌎 Bem-vindo ao Mundo Play 3!</h1>
+<p>Um mundo de jogos, quizzes, desafios e diversão!</p>
+<button onclick="pagina('quizzes')">🎯 COMEÇAR A JOGAR</button>
+</div>
+<div class="grid">
+<div class="tile">🧠<h3>Quizzes</h3><p class="muted">Centenas de perguntas poderão ser adicionadas.</p><button class="blue" onclick="pagina('quizzes')">Jogar</button></div>
+<div class="tile">🎮<h3>Jogos</h3><p class="muted">Diversos desafios divertidos.</p><button class="green" onclick="pagina('jogos')">Explorar</button></div>
+<div class="tile">🛍️<h3>Loja</h3><p class="muted">Compre itens com suas moedas.</p><button class="pink" onclick="pagina('loja')">Visitar</button></div>
+<div class="tile">🏆<h3>Perfil</h3><p class="muted">Veja seu nível e suas conquistas.</p><button onclick="pagina('perfil')">Meu perfil</button></div>
+</div>
+</section>
+
+<section id="quizzes" class="page">
+<div class="panel">
+<h2>🧠 Central de Quizzes</h2>
+<p class="muted">Escolha uma categoria para começar!</p>
+<div id="categorias" class="grid"></div>
+<button class="blue" onclick="iniciar('Todos')">🎲 Quiz surpresa</button>
+</div>
+</section>
+
+<section id="jogar" class="page">
+<div class="panel">
+<div id="categoriaAtual" class="muted"></div>
+<div class="progress"><span id="barra"></span></div>
+<h2 id="pergunta"></h2>
+<div id="opcoes"></div>
+<p id="explicacao"></p>
+<button id="proximo" class="hidden" onclick="proxima()">Próxima ➜</button>
+</div>
+</section>
+
+<section id="resultado" class="page">
+<div class="panel" style="text-align:center">
+<h1>🏆 Quiz concluído!</h1>
+<h2 id="pontuacao"></h2>
+<p id="recompensa"></p>
+<button onclick="iniciar('Todos')">🎲 PRÓXIMO QUIZ</button>
+<button class="blue" onclick="pagina('quizzes')">Escolher categoria</button>
+</div>
+</section>
+
+<section id="jogos" class="page">
+<h2>🎮 Nossos jogos</h2>
+<div class="grid">
+<div class="tile">🃏<h3>Memória</h3><button onclick="memoria()">Jogar</button></div>
+<div class="tile">🔢<h3>Desafio numérico</h3><button onclick="matematica()">Jogar</button></div>
+<div class="tile">🔤<h3>Acerte a palavra</h3><button onclick="palavra()">Jogar</button></div>
+<div class="tile">⚡<h3>Verdadeiro ou falso</h3><button onclick="verdadeiro()">Jogar</button></div>
+</div>
+<div id="areaJogo" class="panel hidden"></div>
+</section>
+
+<section id="loja" class="page">
+<h2>🛍️ Loja Mundo Play</h2>
+<p>Suas moedas: 🪙 <b id="moedasLoja">50</b></p>
+<div id="itens"></div>
+</section>
+
+<section id="perfil" class="page">
+<div class="panel">
+<h2>👤 Meu perfil</h2>
+<div id="avatarPerfil">🚀</div>
+<h2 id="nomePerfil">Jogador</h2>
+<p>⭐ Nível: <b id="nivelPerfil">1</b></p>
+<p>🪙 Moedas: <b id="moedasPerfil">50</b></p>
+<p>🎯 Quizzes concluídos: <b id="quizzesFeitos">0</b></p>
+<p>⭐ XP: <b id="xpPerfil">0</b></p>
+<button onclick="editar()">Editar perfil</button>
+</div>
+</section>
+</main>
+
+<nav>
+<button onclick="pagina('inicio')">🏠<br>Início</button>
+<button onclick="pagina('quizzes')">🧠<br>Quizzes</button>
+<button onclick="pagina('jogos')">🎮<br>Jogos</button>
+<button onclick="pagina('loja')">🛍️<br>Loja</button>
+<button onclick="pagina('perfil')">👤<br>Perfil</button>
+</nav>
+
+<script>
+// BANCO DE QUIZZES EXPANSÍVEL
+// Para adicionar perguntas, siga o mesmo modelo abaixo.
+const perguntas=[
+{c:"Animais",q:"Qual é o maior animal do planeta?",a:["Elefante","Baleia-azul","Girafa","Leão"],r:1,e:"A baleia-azul é o maior animal conhecido."},
+{c:"Animais",q:"Qual animal é um mamífero que voa?",a:["Pinguim","Morcego","Galinha","Borboleta"],r:1,e:"O morcego é um mamífero."},
+{c:"Animais",q:"Qual animal muda de cor?",a:["Camaleão","Cavalo","Gato","Leão"],r:0,e:"O camaleão pode mudar sua coloração."},
+{c:"Animais",q:"Como é chamado o filhote da ovelha?",a:["Cordeiro","Potro","Bezerro","Leitão"],r:0,e:"O filhote da ovelha é o cordeiro."},
+{c:"Animais",q:"Qual destes animais é um anfíbio?",a:["Sapo","Gato","Águia","Cavalo"],r:0,e:"O sapo é um anfíbio."},
+{c:"Ciências",q:"Qual planeta é conhecido como Planeta Vermelho?",a:["Vênus","Marte","Saturno","Netuno"],r:1,e:"Marte é conhecido como Planeta Vermelho."},
+{c:"Ciências",q:"Qual órgão bombeia o sangue?",a:["Pulmão","Cérebro","Coração","Estômago"],r:2,e:"O coração bombeia o sangue."},
+{c:"Ciências",q:"Qual é a estrela mais próxima da Terra?",a:["Sirius","Sol","Vega","Polaris"],r:1,e:"O Sol é a estrela do nosso sistema."},
+{c:"Ciências",q:"Quando a água congela, vira:",a:["Gelo","Vapor","Areia","Óleo"],r:0,e:"O gelo é água em estado sólido."},
+{c:"Ciências",q:"Qual parte da planta absorve água?",a:["Flor","Raiz","Fruto","Folha"],r:1,e:"As raízes absorvem água do solo."},
+{c:"Geografia",q:"Qual é o maior oceano?",a:["Atlântico","Índico","Pacífico","Ártico"],r:2,e:"O Pacífico é o maior oceano."},
+{c:"Geografia",q:"Em qual continente fica o Brasil?",a:["Europa","América do Sul","Ásia","África"],r:1,e:"O Brasil fica na América do Sul."},
+{c:"Geografia",q:"Qual é a capital do Brasil?",a:["Rio","Salvador","Brasília","Recife"],r:2,e:"Brasília é a capital brasileira."},
+{c:"Geografia",q:"Qual deserto fica na África?",a:["Saara","Gobi","Atacama","Mojave"],r:0,e:"O Saara fica no norte da África."},
+{c:"Geografia",q:"Qual linha divide a Terra em Norte e Sul?",a:["Greenwich","Equador","Trópico","Polar"],r:1,e:"A Linha do Equador divide os hemisférios."},
+{c:"História",q:"Quem foi líder do Quilombo dos Palmares?",a:["Zumbi","Tiradentes","Dom Pedro","Getúlio"],r:0,e:"Zumbi foi uma importante liderança de Palmares."},
+{c:"História",q:"Em que ano ocorreu a Independência do Brasil?",a:["1500","1822","1889","1922"],r:1,e:"A Independência foi proclamada em 1822."},
+{c:"História",q:"Quem construiu as pirâmides de Gizé?",a:["Romanos","Egípcios","Incas","Gregos"],r:1,e:"As pirâmides foram construídas no Egito Antigo."},
+{c:"História",q:"Quem foi o primeiro imperador do Brasil?",a:["Dom Pedro I","Dom Pedro II","Deodoro","Tiradentes"],r:0,e:"Dom Pedro I foi o primeiro imperador."},
+{c:"História",q:"A escrita cuneiforme surgiu na:",a:["Mesopotâmia","Oceania","Europa","América"],r:0,e:"A escrita cuneiforme surgiu na Mesopotâmia."},
+{c:"Matemática",q:"Quanto é 8 × 7?",a:["54","56","64","48"],r:1,e:"8 vezes 7 é 56."},
+{c:"Matemática",q:"Quanto é 100 ÷ 4?",a:["20","25","40","50"],r:1,e:"100 dividido por 4 é 25."},
+{c:"Matemática",q:"Quanto é 3²?",a:["6","9","12","8"],r:1,e:"3 ao quadrado é 3 vezes 3."},
+{c:"Matemática",q:"Qual fração representa metade?",a:["1/3","1/4","1/2","2/3"],r:2,e:"Metade é 1/2."},
+{c:"Matemática",q:"Quantos lados tem um triângulo?",a:["2","3","4","5"],r:1,e:"Um triângulo tem três lados."},
+{c:"Português",q:"Qual destas palavras é um substantivo?",a:["Correr","Bonito","Escola","Rapidamente"],r:2,e:"Escola é um substantivo."},
+{c:"Português",q:"Qual é o plural de animal?",a:["Animales","Animais","Animalis","Animalões"],r:1,e:"O plural correto é animais."},
+{c:"Português",q:"Qual sinal termina uma pergunta?",a:["Ponto","Vírgula","Interrogação","Dois-pontos"],r:2,e:"O ponto de interrogação indica pergunta."},
+{c:"Português",q:"Qual palavra está escrita corretamente?",a:["Excessão","Exceção","Esceção","Ecessão"],r:1,e:"A grafia correta é exceção."},
+{c:"Português",q:"Qual é o contrário de claro?",a:["Brilhante","Escuro","Radiante","Iluminado"],r:1,e:"Escuro é o contrário de claro."},
+{c:"Natureza",q:"Qual recurso é renovável?",a:["Petróleo","Carvão","Energia solar","Gás natural"],r:2,e:"A energia solar é renovável."},
+{c:"Natureza",q:"Como as plantas produzem alimento?",a:["Fotossíntese","Evaporação","Combustão","Congelamento"],r:0,e:"As plantas realizam fotossíntese."},
+{c:"Natureza",q:"O que as abelhas ajudam a realizar?",a:["Polinização","Erosão","Combustão","Congelamento"],r:0,e:"As abelhas ajudam na polinização."},
+{c:"Natureza",q:"Como economizar água?",a:["Deixar torneira aberta","Fechar ao escovar os dentes","Lavar tudo com mangueira","Tomar banhos longos"],r:1,e:"Fechar a torneira evita desperdício."},
+{c:"Natureza",q:"Qual material pode ser reciclado?",a:["Papel limpo","Fumaça","Comida podre","Água suja"],r:0,e:"O papel limpo pode ser reciclado."},
+{c:"Tecnologia",q:"O que é uma URL?",a:["Endereço da internet","Teclado","Monitor","Mouse"],r:0,e:"URL é o endereço de um recurso na internet."},
+{c:"Tecnologia",q:"Qual é o cérebro do computador?",a:["Monitor","Processador","Mouse","Caixa de som"],r:1,e:"O processador executa instruções."},
+{c:"Tecnologia",q:"Para que serve um navegador?",a:["Abrir páginas da web","Carregar bateria","Aumentar memória","Imprimir"],r:0,e:"O navegador permite acessar páginas."},
+{c:"Tecnologia",q:"Qual senha é mais segura?",a:["123456","senha","Uma frase longa e única","abc"],r:2,e:"Uma senha longa e única é mais segura."},
+{c:"Curiosidades",q:"Quantas cores tem tradicionalmente o arco-íris?",a:["5","6","7","8"],r:2,e:"Tradicionalmente são sete cores."},
+{c:"Curiosidades",q:"Qual instrumento mede temperatura?",a:["Bússola","Termômetro","Régua","Binóculo"],r:1,e:"O termômetro mede temperatura."},
+{c:"Curiosidades",q:"Quantos minutos tem uma hora?",a:["30","45","60","100"],r:2,e:"Uma hora tem 60 minutos."},
+{c:"Curiosidades",q:"Qual é o formato de uma bola?",a:["Cubo","Esfera","Pirâmide","Cilindro"],r:1,e:"Uma bola tradicional tem formato esférico."},
+{c:"Curiosidades",q:"Qual animal é conhecido por boa memória?",a:["Elefante","Pavão","Caracol","Galinha"],r:0,e:"Elefantes são conhecidos pela memória."}
+];
+
+const categorias=["Todos","Animais","Ciências","Geografia","História","Matemática","Português","Natureza","Tecnologia","Curiosidades"];
+let dados=JSON.parse(localStorage.getItem("mp3")||'{"nome":"","avatar":"🚀","moedas":50,"xp":0,"feitos":0,"acertos":0,"usadas":[]}');
+let rodada=[],pos=0,pontos=0,respondido=false;
+
+function salvar(){localStorage.setItem("mp3",JSON.stringify(dados));atualizar()}
+function nivel(){return Math.floor(dados.xp/100)+1}
+function atualizar(){
+document.getElementById("coins").textContent=dados.moedas;
+document.getElementById("level").textContent=nivel();
+document.getElementById("moedasPerfil").textContent=dados.moedas;
+document.getElementById("moedasLoja").textContent=dados.moedas;
+document.getElementById("nivelPerfil").textContent=nivel();
+document.getElementById("xpPerfil").textContent=dados.xp;
+document.getElementById("quizzesFeitos").textContent=dados.feitos;
+document.getElementById("nomePerfil").textContent=dados.nome||"Jogador";
+document.getElementById("avatarPerfil").textContent=dados.avatar;
+}
+function pagina(id){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+if(id==="loja")loja();
+window.scrollTo(0,0);
+}
+function montarCategorias(){
+let el=document.getElementById("categorias");
+categorias.forEach(c=>{
+let b=document.createElement("button");
+b.textContent=c+" ("+(c==="Todos"?perguntas.length:perguntas.filter(p=>p.c===c).length)+")";
+b.onclick=()=>iniciar(c);
+el.appendChild(b);
+});
+}
+function iniciar(cat){
+let banco=perguntas.map((p,i)=>({...p,id:i})).filter(p=>cat==="Todos"||p.c===cat);
+let novas=banco.filter(p=>!dados.usadas.includes(p.id));
+if(novas.length<Math.min(5,banco.length)){
+dados.usadas=dados.usadas.filter(id=>!banco.some(p=>p.id===id));
+novas=banco.filter(p=>!dados.usadas.includes(p.id));
+}
+novas.sort(()=>Math.random()-.5);
+rodada=novas.slice(0,5);
+pos=0;pontos=0;
+pagina("jogar");mostrarPergunta();
+}
+function mostrarPergunta(){
+respondido=false;
+let p=rodada[pos];
+document.getElementById("categoriaAtual").textContent=p.c;
+document.getElementById("pergunta").textContent=p.q;
+document.getElementById("barra").style.width=(pos/rodada.length*100)+"%";
+document.getElementById("explicacao").textContent="";
+document.getElementById("proximo").classList.add("hidden");
+let el=document.getElementById("opcoes");el.innerHTML="";
+p.a.forEach((a,i)=>{
+let b=document.createElement("button");
+b.className="option";b.textContent=["A","B","C","D"][i]+") "+a;
+b.onclick=()=>responder(i,b);el.appendChild(b);
+});
+}
+function responder(i,botao){
+if(respondido)return;respondido=true;
+let p=rodada[pos];
+document.querySelectorAll(".option").forEach((b,j)=>{
+b.disabled=true;if(j===p.r)b.classList.add("correct");
+});
+if(i===p.r){pontos++;dados.acertos++}else botao.classList.add("wrong");
+document.getElementById("explicacao").textContent=p.e;
+document.getElementById("proximo").textContent=pos===rodada.length-1?"Ver resultado 🏆":"Próxima ➜";
+document.getElementById("proximo").classList.remove("hidden");
+}
+function proxima(){
+if(pos<rodada.length-1){pos++;mostrarPergunta()}
+else{
+dados.feitos++;dados.moedas+=pontos*5+5;dados.xp+=pontos*10+10;
+rodada.forEach(p=>{if(!dados.usadas.includes(p.id))dados.usadas.push(p.id)});
+salvar();
+document.getElementById("pontuacao").textContent=pontos+" de "+rodada.length+" acertos!";
+document.getElementById("recompensa").textContent="Você ganhou "+(pontos*5+5)+" moedas e "+(pontos*10+10)+" XP!";
+pagina("resultado");
+}
+}
+function editar(){
+let n=prompt("Qual é seu apelido?",dados.nome);
+if(n!==null&&n.trim())dados.nome=n.trim().slice(0,18);
+let a=prompt("Escolha seu avatar: 🚀 🐼 🦊 🐸 🐯 🐱 🐵 🐧 🦄 🐻","🚀");
+if(a)dados.avatar=a;
+salvar();
+}
+const produtos=[
+["🧢","Boné estiloso",35],["🕶️","Óculos brilhantes",45],
+["👑","Coroa dourada",100],["🌌","Fundo espacial",70],
+["🌟","Moldura estrela",55],["💎","Cristal roxo",85],
+["🦸","Capa de herói",120],["🌈","Tema arco-íris",90]
+];
+function loja(){
+let el=document.getElementById("itens");el.innerHTML="";
+produtos.forEach((p,i)=>{
+let d=document.createElement("div");d.className="shopitem";
+d.innerHTML="<span>"+p[0]+"</span><div><b>"+p[1]+"</b><br><small>"+p[2]+" moedas</small></div><button>Comprar</button>";
+d.querySelector("button").onclick=()=>{
+if(dados.itens?.includes(i)){alert("Você já comprou este item!");return}
+if(dados.moedas<p[2]){alert("Você não tem moedas suficientes.");return}
+dados.moedas-=p[2];dados.itens=dados.itens||[];dados.itens.push(i);salvar();loja();alert("Item comprado!");
+};el.appendChild(d);
+});
+}
+function premio(n,x){dados.moedas+=n;dados.xp+=x;salvar()}
+function matematica(){
+let a=Math.floor(Math.random()*12)+2,b=Math.floor(Math.random()*12)+2,r=a*b;
+let resp=prompt("Quanto é "+a+" × "+b+"?");
+if(resp===null)return;
+if(Number(resp)===r){premio(10,10);alert("Acertou! +10 moedas!")}
+else alert("Resposta correta: "+r);
+}
+function palavra(){
+let lista=["PLANETA","ESCOLA","ESTRELA","FLORESTA","GIRASSOL"];
+let w=lista[Math.floor(Math.random()*lista.length)];
+let embar=w.split("").sort(()=>Math.random()-.5).join("");
+let resp=prompt("Desembaralhe: "+embar);
+if(resp?.toUpperCase()===w){premio(12,12);alert("Muito bem! +12 moedas!")}
+else alert("A palavra era "+w);
+}
+function verdadeiro(){
+let lista=[["O Sol é uma estrela.",true],["O Brasil fica na Europa.",false],["Uma semana tem sete dias.",true],["O gelo é água sólida.",true]];
+let q=lista[Math.floor(Math.random()*lista.length)];
+let resp=confirm(q[0]+"\n\nOK = Verdadeiro | Cancelar = Falso");
+if(resp===q[1]){premio(8,8);alert("Acertou! +8 moedas!")}else alert("Tente novamente!");
+}
+function memoria(){
+let cartas=["🐼","🚀","🍉","⭐","🐸","🎈","🌈","🦊"];
+cartas=[...cartas,...cartas].sort(()=>Math.random()-.5);
+let escolha=[],pares=0;
+let el=document.getElementById("areaJogo");el.classList.remove("hidden");
+el.innerHTML="<h2>🃏 Jogo da memória</h2><p>Encontre os pares!</p><div class='grid' id='cartas'></div><p id='memoriaStatus'>Pares: 0/8</p>";
+cartas.forEach((c,i)=>{
+let b=document.createElement("button");b.className="avatar";b.textContent="❔";
+b.onclick=()=>{
+if(b.disabled||escolha.length===2)return;
+b.textContent=c;escolha.push({b,c});
+if(escolha.length===2){
+if(escolha[0].c===escolha[1].c){
+escolha.forEach(x=>x.b.disabled=true);pares++;
+document.getElementById("memoriaStatus").textContent="Pares: "+pares+"/8";
+if(pares===8){premio(25,20);alert("Você venceu! +25 moedas!")}
+escolha=[];
+}else{
+let antiga=escolha;setTimeout(()=>{antiga.forEach(x=>x.b.textContent="❔");},700);escolha=[];
+}
+}
+};document.getElementById("cartas").appendChild(b);
+});
+}
+montarCategorias();
+atualizar();
+if(!dados.nome)editar();
+</script>
+</body>
+</html>
